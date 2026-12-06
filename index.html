@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>یک قدم به سوی موفقیت 🎀</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff0f6;color:#63394f;font-family:Tahoma,sans-serif}
+header{background:#e99abc;color:white;padding:25px 15px;text-align:center;border-radius:0 0 25px 25px}
+header h2{margin:5px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:12px}
+button{border:0;border-radius:13px;padding:11px 15px;background:#e99abc;color:white;font-size:14px;cursor:pointer}
+button:active{opacity:.7}
+main{padding:12px;max-width:650px;margin:auto}
+section{display:none;background:white;border-radius:18px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #e8c5d5}
+section.active{display:block}
+input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #e8b8ce;border-radius:10px;font:inherit}
+.item{background:#fff0f6;padding:12px;margin:8px 0;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{font-size:12px;color:#987184}
+audio{width:100%;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+<h2>🎀 یک قدم به سوی موفقیت</h2>
+<p>هر روز یک قدم به آرزوهایت نزدیک‌تر شو</p>
+</header>
+<nav>
+<button onclick="show('home')">خانه 🏠</button>
+<button onclick="show('books')">کتاب‌ها 📚</button>
+<button onclick="show('subjects')">درس‌ها 📝</button>
+<button onclick="show('tasks')">تکالیف 📖</button>
+<button onclick="show('calendar')">تقویم 📅</button>
+<button onclick="show('music')">موسیقی 🎵</button>
+</nav>
+<main>
+<section id="home" class="active">
+<h3>سلام! به برنامه‌ات خوش آمدی 💗</h3>
+<p>امروز فرصت تازه‌ای برای موفقیت است.</p>
+<p id="today"></p>
+<p class="small">اطلاعات این نسخه در حافظه همین مرورگر ذخیره می‌شود.</p>
+</section>
+
+<section id="books">
+<h3>📚 کتابخانه من</h3>
+<input id="bookName" placeholder="نام کتاب جدید">
+<button onclick="add('books','bookName')">افزودن کتاب</button>
+<div id="bookList"></div>
+</section>
+
+<section id="subjects">
+<h3>📝 درس‌های من</h3>
+<input id="subjectName" placeholder="نام درس جدید">
+<button onclick="add('subjects','subjectName')">افزودن درس</button>
+<div id="subjectList"></div>
+</section>
+
+<section id="tasks">
+<h3>📖 تکالیف من</h3>
+<input id="taskName" placeholder="عنوان تکلیف">
+<input id="taskDate" type="date">
+<button onclick="addTask()">ثبت تکلیف</button>
+<div id="taskList"></div>
+</section>
+
+<section id="calendar">
+<h3>📅 تقویم و برنامه امتحان‌ها</h3>
+<input id="eventName" placeholder="نام امتحان یا پرسش">
+<input id="eventDate" type="date">
+<button onclick="addEvent()">ثبت رویداد</button>
+<div id="eventList"></div>
+<p class="small">این نسخه هنوز اعلان خودکار یک روز قبل را ندارد.</p>
+</section>
+
+<section id="music">
+<h3>🎵 موسیقی من</h3>
+<p>یک فایل صوتی از گوشی انتخاب کن:</p>
+<input type="file" id="musicFile" accept="audio/*">
+<audio id="player" controls></audio>
+<p class="small">پخش موسیقی تا زمانی که صفحه و مرورگر اجازه دهند ادامه می‌یابد.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+$(id).classList.add('active');
+}
+function get(key){return JSON.parse(localStorage.getItem(key)||'[]')}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+function add(type,input){
+let el=$(input),v=el.value.trim();
+if(!v)return alert('لطفاً نام را وارد کن');
+let data=get(type);data.push(v);save(type,data);el.value='';render(type);
+}
+function removeItem(type,i){
+let data=get(type);data.splice(i,1);save(type,data);render(type);
+}
+function render(type){
+let list=$(type==='books'?'bookList':'subjectList');
+list.innerHTML='';
+get(type).forEach((v,i)=>{
+let d=document.createElement('div');d.className='item';
+let span=document.createElement('span');span.textContent=v;
+let b=document.createElement('button');b.textContent='حذف';
+b.onclick=()=>removeItem(type,i);
+d.append(span,b);list.append(d);
+});
+}
+function addTask(){
+let v=$('taskName').value.trim();if(!v)return alert('عنوان تکلیف را بنویس');
+let a=get('tasks');a.push({name:v,date:$('taskDate').value,done:false});
+save('tasks',a);$('taskName').value='';renderTasks();
+}
+function renderTasks(){
+$('taskList').innerHTML='';
+get('tasks').forEach((v,i)=>{
+let d=document.createElement('div');d.className='item';
+let s=document.createElement('span');s.textContent=(v.done?'✓ ':'')+v.name+' '+(v.date||'');
+let b=document.createElement('button');b.textContent=v.done?'انجام شد':'حذف';
+b.onclick=()=>{let a=get('tasks');if(a[i].done)a.splice(i,1);else a[i].done=true;save('tasks',a);renderTasks()};
+d.append(s,b);$('taskList').append(d);
+});
+}
+function addEvent(){
+let name=$('eventName').value.trim(),date=$('eventDate').value;
+if(!name||!date)return alert('نام و تاریخ را وارد کن');
+let a=get('events');a.push({name,date});save('events',a);
+$('eventName').value='';renderEvents();
+}
+function renderEvents(){
+$('eventList').innerHTML='';
+get('events').forEach((v,i)=>{
+let d=document.createElement('div');d.className='item';
+let s=document.createElement('span');s.textContent=v.name+' — '+v.date;
+let b=document.createElement('button');b.textContent='حذف';
+b.onclick=()=>{let a=get('events');a.splice(i,1);save('events',a);renderEvents()};
+d.append(s,b);$('eventList').append(d);
+});
+}
+$('musicFile').addEventListener('change',e=>{
+let file=e.target.files[0];if(file)$('player').src=URL.createObjectURL(file);
+});
+$('today').textContent='تاریخ امروز: '+new Date().toLocaleDateString('fa-IR');
+render('books');render('subjects');renderTasks();renderEvents();
+</script>
+</body>
+</html>
